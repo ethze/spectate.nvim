@@ -7,6 +7,10 @@ It works with every agent, because it does not talk to the agent at all: it asks
 git what changed. Claude Code, Antigravity, OpenCode, Codex, a script: anything
 that writes files is followed, with nothing to install per agent or per project.
 
+![Claude Code edits a Rust project while Neovim follows every change](https://raw.githubusercontent.com/ethze/spectate.nvim/assets/demo.gif)
+
+[Watch in higher quality](https://github.com/ethze/spectate.nvim/blob/assets/demo.mp4)
+
 ## Features
 
 - Follows edits, new files, and files changed by shell commands
