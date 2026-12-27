@@ -99,7 +99,10 @@ function M.parse(output)
 		if vim.startswith(entry, "# branch.oid") or vim.startswith(entry, "# branch.head") then
 			head[#head + 1] = entry
 		elseif kind == "?" then
-			paths[entry:sub(3)] = true
+			-- Agents save through "name.tmp.<pid>.<id>" and rename it right after
+			if not entry:find("%.tmp%.%d+%.%x+$") then
+				paths[entry:sub(3)] = true
+			end
 		elseif kind == "1" then
 			paths[entry:match("^1 %S+ %S+ %S+ %S+ %S+ %S+ %S+ (.*)$")] = false
 		elseif kind == "u" then

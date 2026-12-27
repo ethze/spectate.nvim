@@ -197,6 +197,15 @@ class Follow(unittest.TestCase):
         self.git("checkout", "-q", "other")
         self.stays()
 
+    def test_temporary_file_of_an_atomic_save(self):
+        self.repo()
+        temporary = "a.txt.tmp.1706589.dde9d1d7a268"
+        self.write(temporary, "NEW\n" + self.read("a.txt"))
+        self.stays()
+        os.replace(self.path(temporary), self.path("a.txt"))
+        self.until(lambda: self.where() == "a.txt:1")
+        self.assertEqual(self.lua("vim.fn.bufexists('%s')" % temporary), "0")
+
     def test_ignored_binary_and_touched_files(self):
         self.repo()
         self.write("ignored", "x\n")
