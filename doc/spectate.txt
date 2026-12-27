@@ -1,0 +1,96 @@
+*spectate.txt*  Watch an AI agent work from Neovim
+
+==============================================================================
+CONTENTS                                                   *spectate-contents*
+
+    1. Setup ............................ |spectate-setup|
+    2. Commands ......................... |:Spectate|
+    3. The log .......................... |spectate-log|
+    4. Options .......................... |spectate-options|
+    5. Lua API .......................... |spectate-api|
+    6. When the view does not move ...... |spectate-busy|
+
+==============================================================================
+1. SETUP                                                      *spectate-setup*
+>lua
+    require("spectate").setup()
+<
+Open Neovim in a git repository and start any agent, in any terminal. Changes
+are found with git, so there is nothing to install for the agent. Check the
+setup with `:checkhealth spectate`.
+
+==============================================================================
+2. COMMANDS                                                        *:Spectate*
+
+:Spectate [toggle]   Turn following on or off.
+:Spectate enable     Turn following on.
+:Spectate disable    Turn following off.
+:Spectate status     Show what is being watched.
+:Spectate log        Open or close the list of changes, see |spectate-log|.
+:Spectate prev       Go to the previous change without opening the list.
+:Spectate next       Go to the next change.
+
+==============================================================================
+3. THE LOG                                                      *spectate-log*
+
+The newest change is at the top, and a dot marks changes you have not looked
+at. The preview shows the file as it was right after that change, with the
+removed lines in between. The log is gone when Neovim closes.
+
+j, k            Choose a change. The preview follows.
+<CR>, l         Open the file at that place, also when its lines have moved.
+n, N            Next or previous hunk in the preview.
+CTRL-D, CTRL-U  Scroll the preview.
+f               Only this file, or all files again.
+q, <Esc>        Close.
+
+Suggested mappings: >lua
+    vim.keymap.set("n", ";l", "<cmd>Spectate log<cr>")
+    vim.keymap.set("n", "[e", "<cmd>Spectate prev<cr>")
+    vim.keymap.set("n", "]e", "<cmd>Spectate next<cr>")
+<
+==============================================================================
+4. OPTIONS                                                  *spectate-options*
+
+enabled        (default true)   Follow as soon as Neovim starts.
+interval_ms    (default 700)    How often to ask git for changes.
+ignore         (default lock files)
+                                Globs for files that are never shown, matched
+                                with the name and the path from the root.
+highlight_ms   (default 5000)   How long new lines stay highlighted. 0 = never.
+highlight      (default nil)    Attributes for |hl-SpectateLine|.
+step_ms        (default 1500)   Time per file when several change at once.
+max_queue      (default 6)      Drop the oldest changes beyond this.
+idle_ms        (default 3000)   Wait this long after your last key press.
+reload_ms      (default 1000)   Check visible files for changes. 0 = off.
+log_size       (default 200)    How many changes the log keeps.
+border         (default "single")
+                                Border of the log windows, see |winborder|.
+notify         (default true)   Say so when a change is not followed.
+
+                                                      *hl-SpectateLine*
+SpectateLine                 New lines. Links to |hl-DiffAdd|.
+
+==============================================================================
+5. LUA API                                                      *spectate-api*
+
+require("spectate").setup({opts})
+require("spectate").toggle()
+require("spectate").enable({value})     {value} false turns it off.
+require("spectate").is_enabled()
+require("spectate").log()
+require("spectate").go({step})              -1 previous, 1 next change.
+require("spectate").status()            One line of text.
+
+==============================================================================
+6. WHEN THE VIEW DOES NOT MOVE                                 *spectate-busy*
+
+You get a message instead of a jump when:
+- you are not in Normal mode, or a floating window has focus
+- you pressed a key less than `idle_ms` ago
+- the file has unsaved changes in this Neovim
+
+Nothing happens for files outside the current folder, files that git ignores,
+your own saves, commits, pulls, and branch switches.
+
+ vim:tw=78:ts=8:ft=help:norl:
